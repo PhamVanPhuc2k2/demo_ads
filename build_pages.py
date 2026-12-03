@@ -1,0 +1,187 @@
+"""Builds chuyen-muc.html and chi-tiet.html (run after build.py, reuses index.html header/footer)."""
+import html,json,re
+E=html.escape
+ROOT='/home/phamvanphuc/tnp/demo_ads/'
+A=json.load(open(ROOT+'assets/arts.json'))
+idx=open(ROOT+'index.html',encoding='utf8').read()
+
+def th(i): return f'<div class="thumb"><img loading="lazy" src="{A[i]["img"]}" alt=""></div>'
+def art(i,cls='',d=False,meta='',href='chi-tiet.html'):
+    t=E(A[i]['t']); m=f'<div class="meta">{E(meta)}</div>' if meta else ''
+    p='<p>Tóm tắt nội dung bài viết hiển thị tại đây, giúp người đọc nắm nhanh thông tin chính của bài.</p>' if d else ''
+    if 'row' in cls: return f'<a class="art {cls}" href="{href}">{th(i)}<div><h3>{t}</h3>{m}{p}</div></a>'
+    return f'<a class="art {cls}" href="{href}">{th(i)}<h3>{t}</h3>{p}{m}</a>'
+
+class Page:
+    def __init__(s): s.pos=[]
+    def ad(s,zone,name,size,cls,env='desktop'):
+        id=f'zone-{zone}'; s.pos.append((env,id,name,size))
+        vis='hide_mb' if env=='desktop' else 'hide_pc'
+        return f'<div class="ad {cls} displayads zone-{env} {vis}" id="{id}" name="{E(name)}"><div><b>{E(name)}</b><span>Zone {zone} · {size}</span></div></div>'
+    def pr(s,id,name,typ,inner):
+        s.pos.append(('pr',id,name,typ))
+        return f'<div class="pr {typ}" id="{id}" name="{E(name)}">{inner}</div>'
+    def menu(s,cur):
+        g={}
+        for e,i,n,z in s.pos: g.setdefault(e,[]).append((i,n,z))
+        m='<h4>Trang</h4>'+''.join(f'<a href="{h}" class="{"cur" if h==cur else ""}">{n}</a>' for h,n in [('index.html','Trang chủ'),('chuyen-muc.html','Chuyên mục (trang mẫu)'),('chi-tiet.html','Chi tiết bài viết')])
+        m+='<h4>Display ads · Desktop</h4><a href="?type=zone-desktop">Tất cả vị trí desktop</a>'+''.join(f'<a href="#{i}">{E(n)}<small>{E(z)}</small></a>' for i,n,z in g.get('desktop',[]))
+        m+='<h4>Display ads · Mobile</h4><a href="?type=zone-mobile">Tất cả vị trí mobile</a>'+''.join(f'<a href="#{i}">{E(n)}<small>{E(z)}</small></a>' for i,n,z in g.get('mobile',[]))
+        if 'pr' in g: m+='<h4>Tin bài PR · Box tài trợ</h4>'+''.join(f'<a href="#{i}">{E(n)}</a>' for i,n,z in g['pr'])
+        return m
+
+def shell(title,page,main,cur,mob,nav_on):
+    h=idx.replace('<body class="pg-home">','<body>')
+    h=h.replace('<li class="on home">','<li class="home">').replace('<li class="on">','<li class="">').replace(f'<li class=""><a href="{SLUG.get(nav_on,"#")}.html">{nav_on}</a>',f'<li class="on"><a href="{SLUG.get(nav_on,"#")}.html">{nav_on}</a>',1)
+    h=re.sub(r'<title>.*?</title>',f'<title>{E(title)}</title>',h)
+    h=re.sub(r'(<aside id="leftMenu">).*?(</aside>)',lambda m:m.group(1)+page.menu(cur)+m.group(2),h,flags=re.S)
+    h=h.replace('<span class="tit">Demo ads · Dân Việt<small>Trang chủ</small></span>',f'<span class="tit">Demo ads · Dân Việt<small>{E(title.split(" - ")[0])}</small></span>')
+    h=h.replace('<a href="mobile.html">Mobile</a>',f'<a href="mobile.html?p={mob}">Mobile</a>')
+    # swap everything between <main> and </main>
+    h=re.sub(r'<main>.*?</main>',lambda m:'<main>'+main+'</main>',h,flags=re.S)
+    # drop home-only zone-29 header + right-image + keep popup
+    h=re.sub(r'<div class="ad masthead[^>]*id="zone-29".*?</div></div>','@@TOP@@',h,count=1,flags=re.S)
+    return h
+
+# ---------- shared header ad blocks live in main for these pages ----------
+def finalize(h,top):
+    h=h.replace('@@TOP@@',top)
+    # right-image from home isn't a zone of these pages
+    h=re.sub(r'(?s)</main>.*',lambda m:m.group(0),h)
+    head,sep,tail=h.partition('</main>')
+    tail=re.sub(r'<div class="ad displayads zone-desktop hide_mb (?:right|left)-image[^>]*>.*?</div></div>','',tail,flags=re.S)
+    h=head+sep+tail
+    return h
+
+# ================= CATEGORIES =================
+CATS=[
+('chuyen-muc','Thể thao',['U17 World Cup 2026','Bóng chuyền','Bóng đá','Chuyển nhượng','Bên lề','Các môn khác','Phía sau'],[34,51,8,58,12,50,22,33,46,14,44,11,43]),
+]
+MENU_ALL=['Thời sự','Thế giới','Nhà nông','Hội và Cuộc sống','Kinh tế','Nhà đất','Thể thao','Pháp luật','Văn hóa - Giải trí','Xã hội','Bạn đọc','Media','Chuyển động Sài Gòn','Gia đình','Công nghệ']
+_OLD=['Thời sự','Thế giới','Nhà nông','Hội và Cuộc sống','Đại đoàn kết dân tộc','Kinh tế','Thể thao','Văn hóa - Giải trí','Xã hội','Bạn đọc','Nhà đất','Media','Pháp luật','Dân Việt trò chuyện','Gia đình','Đông Tây - Kim Cổ','Khoa học Công nghệ','Radio Nông dân']
+SLUG={t:'chuyen-muc' for t in MENU_ALL}
+SLUG['Trang chủ']='index'
+def sk(c,env='desktop'): return c
+def skin_right(page):
+    page.pos.append(('desktop','right-image','Banner dính phải (right-image, màn ≥1500px)','120 x 600'))
+    return '<div class="ad displayads zone-desktop hide_mb right-image side-skin" id="right-image" name="Banner dính phải (right-image)"><div><b>Banner dính phải</b><span>right-image · 120 x 600</span></div></div>'
+def floating(page):
+    page.pos.append(('desktop','floating-ball','Banner nổi góc phải (floating)','80 x 80'))
+    return '<div class="float-ball displayads zone-desktop hide_mb ad" id="floating-ball" name="Banner nổi (floating)"><button aria-label="Đóng" onclick="this.parentNode.remove()">×</button><div><b>QC</b><span>floating</span></div></div>'
+def mobile_fixed(page):
+    page.pos.append(('mobile','floating-ball-m','Mobile banner nổi (floating, ước đoán)','80 x 80'))
+    page.pos.append(('mobile','catfish-m','Mobile banner dính đáy (ước đoán)','320 x 50'))
+    return ('<div class="float-ball float-m displayads zone-mobile hide_pc ad" id="floating-ball-m" name="Mobile banner nổi (floating)"><button aria-label="Đóng" onclick="this.parentNode.remove()">×</button><div><b>QC</b><span>floating</span></div></div>'
+            '<div class="ad catfish-m displayads zone-mobile hide_pc" id="catfish-m" name="Mobile banner dính đáy"><div><b>Mobile catfish</b><span>320 x 50 · dính đáy</span></div></div>')
+def ticker_html():
+    return '<div class="ticker2"><span class="tk-l">⚡ Chủ đề nóng</span><div class="tk-i">'+''.join(f'<a href="#">{E(t)}</a>' for t in ['Đưa Nghị quyết 57 vào cuộc sống','Mối họa ốc sên châu Phi','Diễn đàn Bộ Công an - Trung ương Hội Nông dân Việt Nam lắng nghe nông dân nói'])+'</div></div>'
+def cat_head(title,subs):
+    return f'<div class="cat-head"><h1>{E(title)}</h1>'+''.join(f'<a href="#">{E(s)}</a>' for s in subs)+'</div>'
+
+def build_cat(slug,title,subs,ids):
+    c=Page()
+    top77=c.ad(77,'Masthead đầu trang','970 x 250','masthead')
+    b87=c.ad(87,'Banner dưới menu 1','970 x 90','center'); b35=c.ad(35,'Banner dưới menu 2','970 x 90','center')
+    left36=c.ad(36,'Banner dính trái (ads-col-left)','120 x 600','side-skin left-image')
+    right=skin_right(c); fl=floating(c)
+    m79=c.ad(79,'Mobile dưới sub-menu','300 x 250','mrec','mobile')
+    z62=c.ad(62,'Banner đầu sidebar','300 x 600','big')
+    z71=c.ad(71,'Banner giữa danh sách','970 x 90','center')
+    z31=c.ad(31,'Banner cuối danh sách','970 x 90','center')
+    z86=c.ad(86,'Banner sidebar (dính)','300 x 250','mrec sticky-ad')
+    z33=c.ad(33,'Banner cuối trang 1','970 x 90','center'); z34=c.ad(34,'Banner cuối trang 2','970 x 90','center')
+    sp=c.pr('boxphiasau','Box tài trợ chuyên mục (Phía sau)','boxtaitro','<div><small>Chuyên mục tài trợ</small><b>PHÍA SAU</b></div>')
+    hero=(f'<div class="cat-hero"><a class="ch-main" href="chi-tiet.html">{th(ids[0])}<span class="cl">{E(title)}</span><h2>{E(A[ids[0]]["t"])}</h2><p>Tóm tắt nội dung bài viết hiển thị tại đây, giúp người đọc nắm nhanh thông tin chính của bài viết nổi bật nhất của chuyên mục.</p></a>'
+          '<div class="ch-side">'+''.join(f'<a href="chi-tiet.html">{th(i)}<div><h3>{E(A[i]["t"])}</h3><span class="cl">{E(title)}</span></div></a>' for i in ids[1:3])+'</div></div>')
+    listing=''
+    for n,i in enumerate(ids[3:13]):
+        listing+=art(i,'row big-row',True,title)
+        if n==4: listing+=z71
+    more='<div class="more"><button class="btn-g">Xem thêm</button></div>'
+    side_c='<div class="side-date">Thứ Ba, ngày 01/12/2026</div>'+z62+z86
+    main_c=f'''<div class="wrap pad30">
+ {b87}{b35}{m79}
+ {cat_head(title,subs)}
+ {left36}{right}
+ <div class="two"><div class="stack">{hero}{ticker_html()}{sp}<section class="stream">{listing}</section>{more}{z31}</div><aside class="col-ads">{side_c}</aside></div>
+ {z33}{z34}
+</div>{fl}{mobile_fixed(c)}'''
+    pc=shell(f'Demo vị trí quảng cáo chuyên mục {title} - Dân Việt',c,main_c,slug+'.html',slug,title)
+    open(ROOT+slug+'.html','w',encoding='utf8').write(finalize(pc,top77))
+
+for s,t,sb,ids in CATS: build_cat(s,t,sb,ids)
+
+# ================= DETAIL =================
+d=Page()
+top73=d.ad(73,'Masthead đầu trang','970 x 250','masthead')
+m60=d.ad(60,'Mobile đầu bài 1','300 x 250','mrec','mobile'); m57=d.ad(57,'Mobile đầu bài 2','300 x 250','mrec','mobile')
+z62d=d.ad(62,'Banner đầu sidebar','300 x 600','big')
+z54=d.ad(54,'Banner giữa bài (inread)','640 x 250','inread'); m51=d.ad(51,'Mobile giữa bài 1','300 x 250','mrec','mobile'); m46=d.ad(46,'Mobile giữa bài 2','300 x 250','mrec','mobile')
+m48=d.ad(48,'Mobile trước Tham khảo thêm','300 x 250','mrec','mobile'); z56=d.ad(56,'Banner trước Tham khảo thêm','640 x 150','inread')
+z65=d.ad(65,'Banner cuối bài','640 x 250','inread'); m49=d.ad(49,'Mobile cuối bài','300 x 250','mrec','mobile')
+z53=d.ad(53,'Banner trong Tin liên quan','640 x 150','inread'); m50=d.ad(50,'Mobile trong Tin liên quan','300 x 250','mrec','mobile')
+z52=d.ad(52,'Banner Đọc thêm','640 x 150','inread'); m66=d.ad(66,'Mobile Đọc thêm','300 x 250','mrec','mobile')
+z71d=d.ad(71,'Banner sidebar giữa','300 x 250','mrec'); z63=d.ad(63,'Banner sidebar 2','300 x 250','mrec'); z64=d.ad(64,'Banner sidebar 3','300 x 250','mrec')
+z31d=d.ad(31,'Banner sidebar cuối (dính)','300 x 600','big sticky-ad'); z33d=d.ad(33,'Banner cuối trang','970 x 90','center')
+fl=floating(d)
+box_pr=d.pr('boxtaitro-bai','Box tài trợ cuối bài','boxtaitro','<b>Box tài trợ nội dung</b><br><small>Tin bài + logo nhà tài trợ</small>')
+
+P=['Sáng 1/12, tại Hà Nội, Hội nghị toàn quốc về vị trí việc làm, xây dựng đội ngũ cán bộ, công chức, viên chức và quản lý biên chế đã diễn ra với sự tham dự của lãnh đạo Đảng, Nhà nước.',
+'Hội nghị được tổ chức theo hình thức trực tiếp kết hợp trực tuyến tới hàng nghìn điểm cầu tại các ban, bộ, ngành, tổ chức chính trị - xã hội ở Trung ương và các tỉnh, thành phố, xã, phường, đặc khu trên cả nước.',
+'Theo báo cáo, các bộ, ngành và địa phương cần hoàn thành phương án biên chế giai đoạn 2027-2031 trước ngày 5/12, làm căn cứ để tính ngược nhu cầu nhân lực theo từng nhiệm vụ.',
+'Kết luận của Bộ Chính trị nêu rõ, bảo đảm sự thống nhất giữa cơ cấu tổ chức, chức năng nhiệm vụ và số lượng người làm việc; kiên quyết loại bỏ tình trạng "một người làm nhiều việc nhưng không rõ trách nhiệm".',
+'Nhiều đại biểu đề xuất cần có cơ chế đãi ngộ tương xứng để thu hút người tài, đồng thời tăng cường kiểm tra, giám sát việc thực hiện để tránh tình trạng hình thức.',
+'Hội nghị cũng thảo luận các giải pháp về đào tạo, bồi dưỡng đội ngũ cán bộ cơ sở, đặc biệt ở cấp xã sau sắp xếp đơn vị hành chính.',
+'(Nội dung bài viết trên chỉ mang tính minh họa cho trang demo vị trí quảng cáo.)']
+body=''.join(f'<p>{E(x)}</p>' for x in P[:2])+z54+m51+''.join(f'<p>{E(x)}</p>' for x in P[2:4])
+body+=f'<figure><img loading="lazy" src="{A[0]["img"]}" alt=""><figcaption>Hội nghị toàn quốc về vị trí việc làm, xây dựng đội ngũ cán bộ và quản lý biên chế diễn ra sáng 1/12. Ảnh: Dân Việt</figcaption></figure>'+m46
+body+=''.join(f'<p>{E(x)}</p>' for x in P[4:])
+refs='<div class="box-related"><h2>Tham khảo thêm</h2>'+''.join(art(i,'row') for i in (52,24,25))+z53+m50+'</div>'
+tags=''.join(f'<a class="chip" href="#">{E(t)}</a>' for t in ['biên chế','vị trí việc làm','cán bộ','Hội nghị toàn quốc'])
+def native(id,title,items,cols=2):
+    cards=''.join(f'<a class="nv-c" href="#">{th(i)}<b>{E(A[i]["t"])}</b><em>{sp}</em></a>' for i,sp in items)
+    return d.pr(id,'Native ads - '+title+' (mgid, ước đoán)','boxtaitro native',f'<div class="nv-h"><h3>{E(title)}</h3><span class="mg">mgid ▷</span></div><div class="nv-g">{cards}</div>')
+samecat=('<section class="samecat"><h2 class="b-h">Tin cùng chuyên mục</h2><div class="sc-grid">'+''.join(art(i) for i in (28,35,44,15))+'</div>'+z52+m66+'</section>')
+nv1=native('boxnative1','Tin Quảng Cáo',[(63,'VPBANK'),(77,'SÂM NHUNG ĐẠI BỔ'),(78,'VPBANK'),(65,'VPBANK')])
+nv2=native('boxnative2','Nội Dung Quảng Cáo',[(77,'MICHELIN'),(19,'MICHELIN'),(20,'MICHELIN')],1)
+more_r=('<section class="noibat"><h2 class="b-h g">Tin nổi bật</h2>'+art(62,'lg',True,'')+''.join(art(i,'row big-row',False,'Thời sự') for i in (43,12,15,44))+'</section>')
+share_bar='<div class="share-bar"><span class="sh-fb">f Chia sẻ</span><i class="tw">t</i><i class="in">in</i></div>'
+tags_bar='<div class="kw"><span>Từ khóa:</span>'+''.join(f'<a href="#">{E(t)}</a>' for t in ['Tổng Bí thư','Chủ tịch nước Tô Lâm','Bộ Chính trị','phương án biên chế'])+'</div>'
+fbbox='<div class="fb-box"><p>Mời các bạn đồng hành cùng báo Dân Việt trên mạng xã hội Facebook để nhanh chóng cập nhật những tin tức mới và chính xác nhất.</p><div class="fb-card"><div class="fb-av">D</div><div><b>Báo Dân Việt</b><span>Theo dõi Trang</span></div></div></div>'
+comments='<div class="cmt"><h3>Ý kiến ( 0 )</h3><div class="cmt-in">Chia sẻ ý kiến của bạn</div></div>'
+after=share_bar+tags_bar+fbbox+comments
+article=f'''<article class="detail">
+<div class="m-date">🕘 Thứ ba, ngày 01/12/2026 09:05 GMT+7</div>
+<h1>{E(A[0]["t"])}</h1>
+<div class="byline"><span class="au">👤 <b>Hoàng Thành</b></span><span class="dt">🕘 Thứ ba, 01/12/2026 09:05 GMT+7</span></div>
+<p class="sapo">Tổng Bí thư, Chủ tịch nước, Thủ tướng Chính phủ, Chủ tịch Quốc hội và Thường trực Ban Bí thư chủ trì hội nghị toàn quốc về hoàn thiện hệ thống vị trí việc làm trong hệ thống chính trị gắn với xây dựng đội ngũ cán bộ và quản lý biên chế.</p>
+<div class="share"><span class="sh-fb">f Chia sẻ</span><span class="sh-cm">💬 Bình luận 0</span><span class="sh-gn">Dân Việt trên <b>Google</b> News</span></div>
+<ul class="rel-line"><li><a href="#">Bộ Chính trị yêu cầu hoàn thành phương án biên chế giai đoạn 2027-2031 trước ngày 5/12</a></li></ul>
+<div class="ban-m">{m60}{m57}</div>
+<div class="body">{body}</div>
+{z65}{m49}
+{m48}{z56}{refs}
+{after}
+</article>'''
+def rank_img(i,n): return f'<li><span class="n">{n}</span><a href="#"><b>{E(A[i]["t"])}</b>{th(i)}</a></li>'
+rank_box='<div class="docnhieu-s"><h4>☆ Tin đọc nhiều</h4><ol>'+''.join(rank_img(i,n+1) for n,i in enumerate((38,39,40,41,42)))+'</ol></div>'
+side_d='<div class="side-date">Thứ Ba, ngày 01/12/2026</div>'+z62d+rank_box+z71d+z63+z64+z31d
+main_d=f'''<div class="wrap">
+ {ticker_html().replace('ticker2','ticker2 t-art')}
+ <div class="pad30">{cat_head('Thời sự',['Kính đa tròng','Chính trị','Nóng 24/7','Hồ sơ - Tư liệu','Bảo vệ nền tảng tư tưởng của Đảng'])}</div>
+ <div class="art-two pad30"><div class="stack">{article}{box_pr}{samecat}{nv1}{more_r}{nv2}</div><aside class="col-ads">{side_d}</aside></div>
+ {z33d}
+</div>{fl}{mobile_fixed(d)}'''
+pd=shell('Demo vị trí quảng cáo chi tiết bài viết - Dân Việt',d,main_d,'chi-tiet.html','chi-tiet','Thời sự')
+open(ROOT+'chi-tiet.html','w',encoding='utf8').write(finalize(pd,top73))
+
+
+# ================= patch index: links to new pages =================
+h=idx
+h=re.sub(r'(<aside id="leftMenu">)',r'\1<h4>Trang</h4><a href="index.html" class="cur">Trang chủ</a><a href="chuyen-muc.html">Chuyên mục (mẫu: Thể thao)</a><a href="chi-tiet.html">Chi tiết bài viết</a>',h,count=1) if 'Chuyên mục (Thể thao)' not in h else h
+h=h.replace('<a class="art" href="#">','<a class="art" href="chi-tiet.html">').replace('<a class="art lg" href="#">','<a class="art lg" href="chi-tiet.html">')
+h=re.sub(r'<a class="(art [^"]*)" href="#">',r'<a class="\1" href="chi-tiet.html">',h)
+
+h=h.replace('<a href="mobile.html">Mobile</a>','<a href="mobile.html?p=index">Mobile</a>')
+open(ROOT+'index.html','w',encoding='utf8').write(h)
+print('pages built',len(CATS)+1)
