@@ -4,7 +4,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/demo.css">
-</head><body class="pg-home">
+</head><body class="pg-home"><div id="viewer"><div class="v-bar"><b>Demo ads · Dân Việt</b><div class="tabs"><a id="v-desk" href="../index.html">Desktop</a><a class="on" href="index.html">Mobile</a></div></div>
+<div class="phone"><iframe id="vf" title="Mobile preview"></iframe></div></div>
+<script>if(document.documentElement.classList.contains('viewer')){var f=document.getElementById('vf');f.src=location.href;
+addEventListener('message',function(e){if(e.data&&e.data.mp){var d=document.getElementById('v-desk');d.href='../'+e.data.mp+'.html';history.replaceState(null,'',e.data.mp+'.html'+location.search+location.hash);}});}</script>
 <div class="demo-bar"><div class="wrap">
  <button onclick="toggleMenu()">☰ Vị trí quảng cáo</button>
  <span class="tit">Demo ads · Dân Việt<small>Trang chủ</small></span>

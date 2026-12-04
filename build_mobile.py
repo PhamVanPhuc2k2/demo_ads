@@ -16,7 +16,7 @@ for slug in sorted(pages):
     m=re.sub(r'<div class="tabs">.*?</div>',f'<div class="tabs"><a href="../{slug}.html">Desktop</a><a class="on" href="{slug}.html">Mobile</a></div>',h,count=1,flags=re.S)
     m=m.replace('"assets/','"../assets/')
     m=m.replace('<head>','<head>'+HEAD.replace('@@',slug),1)
-    m=m.replace('<body>','<body>'+VIEWER.replace('@@',slug),1)
+    m=re.sub(r'<body([^>]*)>',lambda x:'<body'+x.group(1)+'>'+VIEWER.replace('@@',slug),m,count=1)
     m=m.replace('<title>','<title>[Mobile] ',1)
     open(R+'mobile/'+slug+'.html','w',encoding='utf8').write(m)
 if os.path.exists(R+'mobile.html'):
