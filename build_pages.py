@@ -17,23 +17,31 @@ class Page:
     def slot(s,id,name,cls,inner,extra=''):
         s.pos.append(('pr',id,name,cls))
         return f'<div class="tp tinbaipr {cls} {extra}" id="{id}" name="{E(name)}">{inner}</div>'
+    def dad(s,id,name,size,cls):
+        s.pos.append(('desktop',id,name,size))
+        sp=f'<span>{size}</span>' if size else ''
+        return f'<div class="ad {cls} displayads zone-desktop hide_mb" id="{id}" name="{E(name)}"><div><b>{E(name)}</b>{sp}</div></div>'
     def mad(s,id,name,size,cls):
         s.pos.append(('mobile',id,name,size))
-        return f'<div class="ad {cls} displayads zone-mobile hide_pc" id="{id}" name="{E(name)}"><div><b>{E(name)}</b><span>{size}</span></div></div>'
+        sp=f'<span>{size}</span>' if size else ''
+        return f'<div class="ad {cls} displayads zone-mobile hide_pc" id="{id}" name="{E(name)}"><div><b>{E(name)}</b>{sp}</div></div>'
     def ad(s,zone,name,size,cls,env='desktop'):
         id=f'zone-{zone}'; s.pos.append((env,id,name,size))
         vis='hide_mb' if env=='desktop' else 'hide_pc'
         return f'<div class="ad {cls} displayads zone-{env} {vis}" id="{id}" name="{E(name)}"><div><b>{E(name)}</b><span>Zone {zone} · {size}</span></div></div>'
     def pr(s,id,name,typ,inner):
-        s.pos.append(('pr',id,name,typ))
-        return f'<div class="pr {typ}" id="{id}" name="{E(name)}">{inner}</div>'
+        return f'<div class="pr">{inner}</div>'
     def menu(s,cur):
         g={}
         for e,i,n,z in s.pos: g.setdefault(e,[]).append((i,n,z))
+        ORD_D=['floating-left','floating-right','top-banner','right-1','right-2','right-3','sticky-right-1','sticky-right-2','detail-banner-1','tvc-video','detail-banner-2','native-ads','detail-banner-3','bottom-banner','popup']
+        ORD_M=['m-top','m-center-1','m-center-2','m-detail-banner-1','m-tvc-video','m-inpage','m-detail-banner-2','m-natives-ads','m-detail-banner-3','m-medium']
+        for k,o in (('desktop',ORD_D),('mobile',ORD_M)):
+            if k in g: g[k].sort(key=lambda t:o.index(t[0]) if t[0] in o else 99)
         m='<h4>Trang</h4>'+''.join(f'<a href="{h}" class="{"cur" if h==cur else ""}">{n}</a>' for h,n in [('index.html','Trang chủ'),('chuyen-muc.html','Chuyên mục (trang mẫu)'),('tieu-muc.html','Tiểu mục (trang mẫu)'),('chi-tiet.html','Chi tiết bài viết')])
         m+='<h4>Display ads · Desktop</h4><a href="?type=zone-desktop">Tất cả vị trí desktop</a>'+''.join(f'<a href="#{i}">{E(n)}<small>{E(z)}</small></a>' for i,n,z in g.get('desktop',[]))
         m+='<h4>Display ads · Mobile</h4><a href="?type=zone-mobile">Tất cả vị trí mobile</a>'+''.join(f'<a href="#{i}">{E(n)}<small>{E(z)}</small></a>' for i,n,z in g.get('mobile',[]))
-        if 'pr' in g: m+='<h4>Tin bài PR · Box tài trợ</h4><a href="?type=tinbaipr">Tất cả tin bài PR</a>'+''.join(f'<a href="#{i}">{E(n)}</a>' for i,n,z in g['pr'])
+        if 'pr' in g: m+='<h4>Tin bài PR</h4><a href="?type=tinbaipr">Tất cả tin bài PR</a>'+''.join(f'<a href="#{i}">{E(n)}</a>' for i,n,z in g['pr'])
         return m
 
 def shell(title,page,main,cur,mob,nav_on):
@@ -69,11 +77,12 @@ SLUG={t:'chuyen-muc' for t in MENU_ALL}
 SLUG['Trang chủ']='index'
 def sk(c,env='desktop'): return c
 def skin_right(page):
-    page.pos.append(('desktop','right-image','Banner dính phải (right-image, màn ≥1500px)','120 x 600'))
-    return '<div class="ad displayads zone-desktop hide_mb right-image side-skin" id="right-image" name="Banner dính phải (right-image)"><div><b>Banner dính phải</b><span>right-image · 120 x 600</span></div></div>'
-def floating(page):
-    page.pos.append(('desktop','floating-ball','Banner nổi góc phải (floating)','80 x 80'))
-    return '<div class="float-ball displayads zone-desktop hide_mb ad" id="floating-ball" name="Banner nổi (floating)"><button aria-label="Đóng" onclick="this.parentNode.remove()">×</button><div><b>QC</b><span>floating</span></div></div>'
+    page.pos.append(('desktop','floating-right','Floating Right','160x600'))
+    return '<div class="ad displayads zone-desktop hide_mb right-image side-skin" id="floating-right" name="Floating Right"><div><b>Floating Right</b><span>160x600</span></div></div>'
+def skin_left(page):
+    page.pos.append(('desktop','floating-left','Floating Left','160x600'))
+    return '<div class="ad displayads zone-desktop hide_mb left-image side-skin" id="floating-left" name="Floating Left"><div><b>Floating Left</b><span>160x600</span></div></div>'
+def floating(page): return ''
 def mobile_fixed(page):
     page.pos.append(('mobile','floating-ball-m','Mobile banner nổi (floating, ước đoán)','80 x 80'))
     page.pos.append(('mobile','catfish-m','Mobile banner dính đáy (ước đoán)','320 x 50'))
@@ -93,35 +102,35 @@ def dn_side(ids):
 def build_cat(slug,title,subs,ids,kind='cm'):
     c=Page()
     K='CHUYÊN MỤC' if kind=='cm' else 'TIỂU MỤC'; cls='top-chuyenmuc' if kind=='cm' else 'top-tieumuc'; P=kind
-    top77=c.ad(77,'Masthead đầu trang','970 x 250','masthead')
-    b87=c.ad(87,'Banner dưới menu 1','970 x 90','center'); b35=c.ad(35,'Banner dưới menu 2','970 x 90','center')
-    left36=c.ad(36,'Banner dính trái (ads-col-left)','120 x 600','side-skin left-image')
-    right=skin_right(c); fl=floating(c)
-    m79=c.mad('m-top','Top Banner','640 x 320','m-top'); mc1=c.mad('m-center-1','Center Banner 1','300 x 250','m-center'); mc2=c.mad('m-center-2','Center Banner 2','300 x 250','m-center'); mbot=c.mad('m-bottom','Bottom Banner','300 x 250','m-center')
-    z62=c.ad(62,'Banner đầu sidebar','300 x 250','mrec')
-    z71=c.ad(71,'Banner giữa danh sách','970 x 90','center')
-    z31=c.ad(31,'Banner cuối danh sách','970 x 90','center')
-    z86=c.ad(86,'Banner sidebar (dính)','300 x 250','mrec sticky-ad')
-    z33=c.ad(33,'Banner cuối trang 1','970 x 90','center'); z34=c.ad(34,'Banner cuối trang 2','970 x 90','center')
-    sp=c.pr('boxphiasau','Box tài trợ chuyên mục (Phía sau)','boxtaitro','<div><small>Chuyên mục tài trợ</small><b>PHÍA SAU</b></div>')
+    top77=c.dad('top-banner','Top Banner','1920x250 , 980x250','masthead')
+    b87=b35=''
+    left36=skin_left(c)
+    right=skin_right(c); fl=''
+    m79=c.mad('m-top','Top Banner','640x320','m-top'); mc1=c.mad('m-center-1','Center Banner 1','','m-center'); mc2=''; mbot=c.mad('m-medium','Medium Banner','','m-center')
+    z62=c.dad('right-1','Right 1','300x250','mrec')
+    r2=c.dad('right-2','Right 2','300x600','big'); r3=c.dad('right-3','Right 3','300x600','big')
+    z86=c.dad('sticky-right-1','Sticky Right 1','300x600','big sticky-ad')
+    z71=z31=z34=''
+    z33=c.dad('bottom-banner','Bottom Banner','980x90','center')
+    sp='<div class="pr" id="boxphiasau"><div><small>Chuyên mục tài trợ</small><b>PHÍA SAU</b></div></div>'
     main_a=f'<a class="ch-main" href="chi-tiet.html">{th(ids[0])}<span class="cl">{E(title)}</span><h2>{E(A[ids[0]]["t"])}</h2><p>Tóm tắt nội dung bài viết hiển thị tại đây, giúp người đọc nắm nhanh thông tin chính của bài viết nổi bật nhất của chuyên mục.</p></a>'
     side_a=lambda i:f'<a href="chi-tiet.html">{th(i)}<div><h3>{E(A[i]["t"])}</h3><span class="cl">{E(title)}</span></div></a>'
-    hero=('<div class="cat-hero o0">'+c.slot(f'{P}-top1',f'TOP 1 {K}',cls,main_a)
-          +'<div class="ch-side">'+c.slot(f'{P}-top2-1',f'TOP 2 {K}',cls,side_a(ids[1]))+c.slot(f'{P}-top2-2',f'TOP 2 {K}',cls,side_a(ids[2]))+'</div></div>')
+    sl=(lambda id,nm,inner: c.slot(id,nm,cls,inner)) if kind=='tm' else (lambda id,nm,inner: f'<div class="tp">{inner}</div>')
+    hero=('<div class="cat-hero o0">'+sl(f'{P}-top1',f'TOP 1 {K}',main_a)
+          +'<div class="ch-side">'+sl(f'{P}-top2-1',f'TOP 2 {K}',side_a(ids[1]))+sl(f'{P}-top2-2',f'TOP 2 {K}',side_a(ids[2]))+'</div></div>')
     top3=c.slot(f'{P}-top3',f'TOP 3 {K}',cls,art(ids[3],'row big-row',True,title),'o3 top3')
     listing=''
     for n,i in enumerate(ids[4:13]):
         listing+=art(i,'row big-row',True,title)
-        if n==4: listing+=z71+mc2
     more='<div class="more o7"><button class="btn-g">Xem thêm</button></div>'
-    side_c='<div class="side-date">Thứ Ba, ngày 01/12/2026</div>'+z62+dn_side((38,39,40,41,42))+z86
+    side_c='<div class="side-date">Thứ Ba, ngày 01/12/2026</div>'+z62+r2+r3+z86+dn_side((38,39,40,41,42))
     tk=ticker_html().replace('class="ticker2"','class="ticker2 o2"')
     page_title=title if kind=='cm' else title
     main_c=f'''<div class="wrap pad30">
  {b87}{b35}{m79}
  {cat_head(title,subs).replace('class="cat-head"','class="cat-head tm"') if kind=='tm' else cat_head(title,subs)}
  {left36}{right}
- <div class="two"><div class="stack flexcol">{hero}{dn_carousel((43,12,15)).replace('class="dn-c"','class="dn-c o1"')}{tk}{top3}{mc1.replace('class="ad ','class="ad o-mc1 ')}{sp.replace('class="pr ','class="pr o4 ')}<section class="stream o5">{listing}</section><div class="o6">{mbot}</div>{more}{z31.replace('class="ad ','class="ad o8 ')}</div><aside class="col-ads">{side_c}</aside></div>
+ <div class="two"><div class="stack flexcol">{hero}{dn_carousel((43,12,15)).replace('class="dn-c"','class="dn-c o1"')}{tk}{top3}{mc1.replace('class="ad ','class="ad o-mc1 ')}{sp.replace('class="pr"','class="pr o4"')}<section class="stream o5">{listing}</section><div class="o6">{mbot}</div>{more}{z31.replace('class="ad ','class="ad o8 ')}</div><aside class="col-ads">{side_c}</aside></div>
  {z33}{z34}
 </div>{fl}'''
     pc=shell(f'Demo vị trí quảng cáo {"chuyên mục" if kind=="cm" else "tiểu mục"} {title} - Dân Việt',c,main_c,slug+'.html',slug,'Thể thao' if kind=='cm' else 'Thời sự')
@@ -132,17 +141,23 @@ build_cat('tieu-muc','Hồ sơ - Tư liệu độc quyền',[],[56,17,66,19,20,2
 
 # ================= DETAIL =================
 d=Page()
-top73=d.ad(73,'Masthead đầu trang','970 x 250','masthead')
-m60=d.ad(60,'Mobile đầu bài 1','300 x 250','mrec','mobile'); m57=d.ad(57,'Mobile đầu bài 2','300 x 250','mrec','mobile')
-z62d=d.ad(62,'Banner đầu sidebar','300 x 600','big')
-z54=d.ad(54,'Banner giữa bài (inread)','640 x 250','inread'); m51=d.ad(51,'Mobile giữa bài 1','300 x 250','mrec','mobile'); m46=d.ad(46,'Mobile giữa bài 2','300 x 250','mrec','mobile')
-m48=d.ad(48,'Mobile trước Tham khảo thêm','300 x 250','mrec','mobile'); z56=d.ad(56,'Banner trước Tham khảo thêm','640 x 150','inread')
-z65=d.ad(65,'Banner cuối bài','640 x 250','inread'); m49=d.ad(49,'Mobile cuối bài','300 x 250','mrec','mobile')
-z53=d.ad(53,'Banner trong Tin liên quan','640 x 150','inread'); m50=d.ad(50,'Mobile trong Tin liên quan','300 x 250','mrec','mobile')
-z52=d.ad(52,'Banner Đọc thêm','640 x 150','inread'); m66=d.ad(66,'Mobile Đọc thêm','300 x 250','mrec','mobile')
-z71d=d.ad(71,'Banner sidebar giữa','300 x 250','mrec'); z63=d.ad(63,'Banner sidebar 2','300 x 250','mrec'); z64=d.ad(64,'Banner sidebar 3','300 x 250','mrec')
-z31d=d.ad(31,'Banner sidebar cuối (dính)','300 x 600','big sticky-ad'); z33d=d.ad(33,'Banner cuối trang','970 x 90','center')
-fl=floating(d)
+top73=d.dad('top-banner','Top Banner','1920x250 , 980x250','masthead')
+m60=d.mad('m-top','Top Banner','640x320','m-top')
+z62d=d.dad('right-1','Right 1','300x250','mrec')
+z71d=d.dad('right-2','Right 2','300x600','big'); z63=d.dad('right-3','Right 3','300x600','big')
+z31d=d.dad('sticky-right-1','Sticky Right 1','300x600','big sticky-ad')
+z54=d.dad('detail-banner-1','DETAIL ARTICLE BANNER 1','660 X 250 , 660 X 150','inread')
+tvc=d.dad('tvc-video','TVC Video INSTREAM VIDEO','','inread tvc')
+z65=d.dad('detail-banner-2','DETAIL ARTICLE BANNER 2','660 X 250 , 660 X 150','inread')
+z52=d.dad('detail-banner-3','DETAIL ARTICLE BANNER 3','660 X 250 , 660 X 150','inread')
+z33d=d.dad('bottom-banner','Bottom Banner','980x90','center')
+mb1=d.mad('m-detail-banner-1','DETAIL ARTICLE BANNER 1','','m-wide')
+mtvc=d.mad('m-tvc-video','TVC Video INSTREAM VIDEO','','m-wide')
+minp=d.mad('m-inpage','INPAGE','','m-inpage')
+mb2=d.mad('m-detail-banner-2','DETAIL ARTICLE BANNER 2','','m-wide')
+mnat=d.mad('m-natives-ads','NATIVES ADS','300 X 250','m-natives')
+mb3=d.mad('m-detail-banner-3','DETAIL ARTICLE BANNER 3','','m-wide')
+fl=''; skl=skin_left(d); skr=skin_right(d)
 box_pr=d.pr('boxtaitro-bai','Box tài trợ cuối bài','boxtaitro','<b>Box tài trợ nội dung</b><br><small>Tin bài + logo nhà tài trợ</small>')
 
 P=['Sáng 1/12, tại Hà Nội, Hội nghị toàn quốc về vị trí việc làm, xây dựng đội ngũ cán bộ, công chức, viên chức và quản lý biên chế đã diễn ra với sự tham dự của lãnh đạo Đảng, Nhà nước.',
@@ -152,17 +167,18 @@ P=['Sáng 1/12, tại Hà Nội, Hội nghị toàn quốc về vị trí việc
 'Nhiều đại biểu đề xuất cần có cơ chế đãi ngộ tương xứng để thu hút người tài, đồng thời tăng cường kiểm tra, giám sát việc thực hiện để tránh tình trạng hình thức.',
 'Hội nghị cũng thảo luận các giải pháp về đào tạo, bồi dưỡng đội ngũ cán bộ cơ sở, đặc biệt ở cấp xã sau sắp xếp đơn vị hành chính.',
 '(Nội dung bài viết trên chỉ mang tính minh họa cho trang demo vị trí quảng cáo.)']
-body=''.join(f'<p>{E(x)}</p>' for x in P[:2])+z54+m51+''.join(f'<p>{E(x)}</p>' for x in P[2:4])
-body+=f'<figure><img loading="lazy" src="{A[0]["img"]}" alt=""><figcaption>Hội nghị toàn quốc về vị trí việc làm, xây dựng đội ngũ cán bộ và quản lý biên chế diễn ra sáng 1/12. Ảnh: Dân Việt</figcaption></figure>'+m46
+body=z54+f'<p>{E(P[0])}</p>'+mtvc+f'<p>{E(P[1])}</p>'+''.join(f'<p>{E(x)}</p>' for x in P[2:4])+minp
+body+=f'<figure><img loading="lazy" src="{A[0]["img"]}" alt=""><figcaption>Hội nghị toàn quốc về vị trí việc làm, xây dựng đội ngũ cán bộ và quản lý biên chế diễn ra sáng 1/12. Ảnh: Dân Việt</figcaption></figure>'+tvc
 body+=''.join(f'<p>{E(x)}</p>' for x in P[4:])
-refs='<div class="box-related"><h2>Tham khảo thêm</h2>'+''.join(art(i,'row') for i in (52,24,25))+z53+m50+'</div>'
+refs='<div class="box-related"><h2>Tham khảo thêm</h2>'+''.join(art(i,'row') for i in (52,24,25))+'</div>'
 tags=''.join(f'<a class="chip" href="#">{E(t)}</a>' for t in ['biên chế','vị trí việc làm','cán bộ','Hội nghị toàn quốc'])
 def native(id,title,items,cols=2):
     cards=''.join(f'<a class="nv-c" href="#">{th(i)}<b>{E(A[i]["t"])}</b><em>{sp}</em></a>' for i,sp in items)
     return d.pr(id,'Native ads - '+title+' (mgid, ước đoán)','boxtaitro native',f'<div class="nv-h"><h3>{E(title)}</h3><span class="mg">mgid ▷</span></div><div class="nv-g">{cards}</div>')
-samecat=('<section class="samecat"><h2 class="b-h">Tin cùng chuyên mục</h2><div class="sc-grid">'+''.join(art(i) for i in (28,35,44,15))+'</div>'+z52+m66+'</section>')
-nv1=native('boxnative1','Tin Quảng Cáo',[(63,'VPBANK'),(77,'SÂM NHUNG ĐẠI BỔ'),(78,'VPBANK'),(65,'VPBANK')])
-nv2=native('boxnative2','Nội Dung Quảng Cáo',[(77,'MICHELIN'),(19,'MICHELIN'),(20,'MICHELIN')],1)
+samecat=('<section class="samecat"><h2 class="b-h">Tin cùng chuyên mục</h2><div class="sc-grid">'+''.join(art(i) for i in (28,35,44,15))+'</div></section>')
+d.pos.append(('desktop','native-ads','NATIVE ADS','600 X 300'))
+nv1=('<div class="pr native displayads zone-desktop hide_mb" id="native-ads" name="NATIVE ADS"><div class="nv-h"><h3>Tin Quảng Cáo</h3><span class="mg">mgid ▷</span></div><div class="nv-g">'+''.join(f'<a class="nv-c" href="#">{th(i)}<b>{E(A[i]["t"])}</b><em>{sp}</em></a>' for i,sp in [(63,'VPBANK'),(77,'SÂM NHUNG ĐẠI BỔ'),(78,'VPBANK'),(65,'VPBANK')])+'</div></div>')
+nv2=''
 more_r=('<section class="noibat"><h2 class="b-h g">Tin nổi bật</h2>'+art(62,'lg',True,'')+''.join(art(i,'row big-row',False,'Thời sự') for i in (43,12,15,44))+'</section>')
 share_bar='<div class="share-bar"><span class="sh-fb">f Chia sẻ</span><i class="tw">t</i><i class="in">in</i></div>'
 tags_bar='<div class="kw"><span>Từ khóa:</span>'+''.join(f'<a href="#">{E(t)}</a>' for t in ['Tổng Bí thư','Chủ tịch nước Tô Lâm','Bộ Chính trị','phương án biên chế'])+'</div>'
@@ -176,21 +192,22 @@ article=f'''<article class="detail">
 <p class="sapo">Tổng Bí thư, Chủ tịch nước, Thủ tướng Chính phủ, Chủ tịch Quốc hội và Thường trực Ban Bí thư chủ trì hội nghị toàn quốc về hoàn thiện hệ thống vị trí việc làm trong hệ thống chính trị gắn với xây dựng đội ngũ cán bộ và quản lý biên chế.</p>
 <div class="share"><span class="sh-fb">f Chia sẻ</span><span class="sh-cm">💬 Bình luận 0</span><span class="sh-gn">Dân Việt trên <b>Google</b> News</span></div>
 <ul class="rel-line"><li><a href="#">Bộ Chính trị yêu cầu hoàn thành phương án biên chế giai đoạn 2027-2031 trước ngày 5/12</a></li></ul>
-<div class="ban-m">{m60}{m57}</div>
+<div class="ban-m">{mb1}</div>
 <div class="body">{body}</div>
-{z65}{m49}
-{m48}{z56}{refs}
+{z65}{mb2}
+{refs}
 {after}
 </article>'''
 def rank_img(i,n): return f'<li><span class="n">{n}</span><a href="#"><b>{E(A[i]["t"])}</b>{th(i)}</a></li>'
 rank_box='<div class="docnhieu-s"><h4>☆ Tin đọc nhiều</h4><ol>'+''.join(rank_img(i,n+1) for n,i in enumerate((38,39,40,41,42)))+'</ol></div>'
-side_d='<div class="side-date">Thứ Ba, ngày 01/12/2026</div>'+z62d+rank_box+z71d+z63+z64+z31d
+side_d='<div class="side-date">Thứ Ba, ngày 01/12/2026</div>'+z62d+z71d+z63+z31d+rank_box
 main_d=f'''<div class="wrap">
+ {m60}
  {ticker_html().replace('ticker2','ticker2 t-art')}
  <div class="pad30">{cat_head('Thời sự',['Kính đa tròng','Chính trị','Nóng 24/7','Hồ sơ - Tư liệu','Bảo vệ nền tảng tư tưởng của Đảng'])}</div>
- <div class="art-two pad30"><div class="stack">{article}{box_pr}{samecat}{nv1}{more_r}{nv2}</div><aside class="col-ads">{side_d}</aside></div>
+ <div class="art-two pad30"><div class="stack">{article}{nv1}{mnat}{z52}{mb3}{box_pr}{samecat}{more_r}</div><aside class="col-ads">{side_d}</aside></div>
  {z33d}
-</div>{fl}'''
+</div>{skl}{skr}'''
 pd=shell('Demo vị trí quảng cáo chi tiết bài viết - Dân Việt',d,main_d,'chi-tiet.html','chi-tiet','Thời sự')
 open(ROOT+'chi-tiet.html','w',encoding='utf8').write(finalize(pd,top73))
 

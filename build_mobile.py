@@ -1,5 +1,7 @@
 """Run last: rewrites the Desktop/Mobile tabs and generates mobile/<page>.html for every page."""
-import re,os,glob
+import re,os,glob,sys
+sys.path.insert(0,'/home/phamvanphuc/tnp/demo_ads')
+from build_clean import clean_menu
 R='/home/phamvanphuc/tnp/demo_ads/'
 os.makedirs(R+'mobile',exist_ok=True)
 VIEWER='''<div id="viewer"><div class="v-bar"><b>Demo ads · Dân Việt</b><div class="tabs"><a id="v-desk" href="../@@.html">Desktop</a><a class="on" href="@@.html">Mobile</a></div></div>
@@ -12,8 +14,9 @@ for slug in sorted(pages):
     h=open(R+slug+'.html',encoding='utf8').read()
     # desktop file: tabs point to its mobile twin
     d=re.sub(r'<div class="tabs">.*?</div>',f'<div class="tabs"><a class="on" href="{slug}.html">Desktop</a><a href="mobile/{slug}.html">Mobile</a></div>',h,count=1,flags=re.S)
-    open(R+slug+'.html','w',encoding='utf8').write(d)
+    open(R+slug+'.html','w',encoding='utf8').write(clean_menu(d,'desktop'))
     m=re.sub(r'<div class="tabs">.*?</div>',f'<div class="tabs"><a href="../{slug}.html">Desktop</a><a class="on" href="{slug}.html">Mobile</a></div>',h,count=1,flags=re.S)
+    m=clean_menu(m,'mobile')
     m=m.replace('"assets/','"../assets/')
     m=m.replace('<head>','<head>'+HEAD.replace('@@',slug),1)
     m=re.sub(r'<body([^>]*)>',lambda x:'<body'+x.group(1)+'>'+VIEWER.replace('@@',slug),m,count=1)
