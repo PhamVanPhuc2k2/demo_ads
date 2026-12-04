@@ -11,6 +11,9 @@ def pr(id,name,typ,inner,cls='',size='Tin bài PR / tài trợ'):
     POS.append(('pr',id,name,typ))
     return f'<div class="pr {typ} {cls}" id="{id}" name="{E(name)}">{inner}</div>'
 def th(i): return f'<div class="thumb"><img loading="lazy" src="{A[i]["img"]}" alt=""></div>'
+def mad(id,name,size,cls):
+    POS.append(('mobile',id,name,size))
+    return f'<div class="ad {cls} displayads zone-mobile hide_pc" id="{id}" name="{E(name)}"><div><b>{E(name)}</b><span>{size}</span></div></div>'
 def art(i,cls='',d=False,meta=''):
     t=E(A[i]['t']); m=f'<div class="meta">{E(meta)}</div>' if meta else ''
     p='<p>'+t[:0]+'Tóm tắt nội dung bài viết hiển thị tại đây, giúp người đọc nắm nhanh thông tin chính.</p>' if d else ''
@@ -52,7 +55,8 @@ POS.append(('pr','boxmultimedia','Multimedia','boxvideo'))
 gdkc=sec('Gia đình · Đông Tây - Kim Cổ',[],'<div class="cols-2"><div class="list">'+''.join(art(i,'row') for i in (49,29,54))+'</div><div class="list">'+''.join(art(i,'row') for i in (66,17,48))+'</div></div>')
 
 # mobile-only sandwiches
-m37=ad(37,'Mobile Top 1','300 x 250','mrec','mobile'); m38=ad(38,'Mobile Top 2','300 x 250','mrec','mobile')
+m_top=mad('m-top','Top Banner','640 x 320','m-top'); m_c1=mad('m-center-1','Center Banner 1','300 x 250','m-center'); m_med=mad('m-medium','Medium Banner','300 x 250','m-center')
+m37=m38=m39=m40=''
 m39=ad(39,'Mobile Giữa trang','300 x 250','mrec','mobile'); m40=ad(40,'Mobile Cuối trang','300 x 250','mrec','mobile')
 
 
@@ -89,8 +93,8 @@ blockB=(f'<section class="hvcs boxtaitro" id="boxhvcs" name="Khối Hội và Cu
  f'<a href="#">{th(52)}<h4>{tl(52)}</h4></a></div></div></section>')
 POS.append(('pr','boxhvcs','Khối Hội và Cuộc sống','boxtaitro'))
 
-hero_m=hero.replace('<div class="ticker">',m38+'<div class="ticker">',1)
-row1=f'<div class="two"><div class="stack">{m37}{hero_m}</div><aside class="col-ads">{side1}</aside></div>'
+hero_m=hero.replace('<ul class="hl-list',m_c1+'<ul class="hl-list',1)
+row1=f'<div class="two"><div class="stack">{m_top}{hero_m}</div><aside class="col-ads">{side1}</aside></div>'
 nhadat_b=(f'<section class="nhadat"><h2>Nhà đất</h2><a class="nd-lead" href="#">{th(31)}<div><h3>{tl(31)}</h3><p>{SAPO}</p></div></a>'
   '<div class="three-s">'+''.join(art(i) for i in (30,32,67))+'</div></section>')
 docnhieu=(f'<section class="docnhieu"><h2>☆ Tin đọc nhiều</h2><a class="nd-lead" href="#">{th(38)}<div><h3>{tl(38)}</h3><p>{SAPO}</p></div></a>'
@@ -98,7 +102,7 @@ docnhieu=(f'<section class="docnhieu"><h2>☆ Tin đọc nhiều</h2><a class="n
 main2=(rows([(7,'Nhà nông'),(45,'Nhà nông'),(14,'Kinh tế')])+nhadat_b+'<div class="m2b">'+m39
   +rows([(80,'Chuyển động Sài Gòn'),(79,'Thời sự'),(4,'Pháp luật')])+docnhieu
   +rows([(43,'Thế giới'),(12,'Thời sự'),(55,'Thời sự'),(73,'Pháp luật'),(47,'Video'),(16,'Gia đình'),(28,'Thời sự'),(29,'Xã hội')])
-  +'<div class="more"><button class="btn-g">Xem thêm</button></div></div>')
+  +m_med+'<div class="more"><button class="btn-g">Xem thêm</button></div></div>')
 side2=(ad(68,'Banner đầu cột phải','300 x 250','mrec')+dvbox('Nông dân với An toàn thực phẩm',52,SAPO,A[24]['t'],'tint')
   +ad(84,'Banner giữa cột phải','300 x 250','mrec')+dvbox('Môi trường xanh',53,SAPO,A[41]['t'],'tint')
   +dvbox('Chuyển đổi số nông nghiệp',54,SAPO,A[33]['t'],'tint')+ad(32,'Banner cột phải 3','300 x 250','mrec')
@@ -109,9 +113,16 @@ def c3(title,ids,bul):
     return (f'<div class="c3"><div class="c3-h"><h3>{E(title)}</h3><span>···</span></div><a class="c3-lead" href="#">{th(ids[0])}<b>{E(L[ids[0]]["t"])}</b><p>{SAPO}</p></a>'
             '<ul class="bul">'+''.join(f'<li><a href="#">{E(L[i]["t"])}</a></li>' for i in ids[1:3])+'</ul>'
             '<div class="c3-two">'+''.join(f'<a href="#">{th(i)}<h4>{E(L[i]["t"])}</h4></a>' for i in ids[1:3])+'</div><div class="c3-more">Xem thêm →</div></div>')
-cat3=('<section class="cat3">'
+def c3s(title,cls,pre,ids):
+    sfx=' · desktop' if pre=='tc-d' else ' · mobile'
+    for nm,idn in (('TOP 1 TRANG CHỦ',pre+'-top1'),('TOP 2 TRANG CHỦ',pre+'-top2-1'),('TOP 2 TRANG CHỦ',pre+'-top2-2')):
+        POS.append(('pr',idn,nm+sfx,'top-trangchu'))
+    lead=f'<div class="tp tinbaipr top-trangchu" id="{pre}-top1" name="TOP 1 TRANG CHỦ"><a class="c3-lead" href="#">{th(ids[0])}<b>{E(A[ids[0]]["t"])}</b><p>{SAPO}</p></a></div>'
+    two=''.join(f'<li><div class="tp tinbaipr top-trangchu" id="{pre}-top2-{k}" name="TOP 2 TRANG CHỦ"><a href="#">{E(A[i]["t"])}</a></div></li>' for k,i in enumerate(ids[1:3],1))
+    return f'<div class="c3 {cls}"><div class="c3-h"><h3>{E(title)}</h3><span>···</span></div>{lead}<ul class="bul">{two}</ul></div>'
+cat3=('<section class="cat3">'+c3s('Radio Nông dân','c3-m','tc-m',[24,25,26])
   +c3('Nhà nông',[7,45,53],0)+c3('Muôn cách làm giàu',[60,69,70],0)+c3('Kinh tế nông nghiệp',[61,71,72],0)
-  +c3('Thời sự',[28,35,44],0)+c3('Kinh tế',[14,46,33],0)+c3('Xã hội',[2,44,29],0)
+  +c3s('Tin tức','c3-d','tc-d',[28,35,44])+c3('Kinh tế',[14,46,33],0)+c3('Xã hội',[2,44,29],0)
   +c3('Thế giới',[37,39,42],0)+c3('Chính trị',[0,1,15],0)+c3('Thể thao',[34,51,8],0)
   +c3('Đông Tây - Kim Cổ',[66,17,48],0)+c3('Chuyển động Sài Gòn',[80,79,67],0)+c3('Giảm nghèo nông thôn',[55,81,57],0)
   +'</section>')
@@ -133,7 +144,7 @@ for env,i,n,s in POS: grp.setdefault(env,[]).append((i,n,s))
 menu='<a href="index.html">Toàn bộ trang chủ</a>'
 menu+='<h4>Display ads · Desktop</h4><a href="?type=zone-desktop">Tất cả vị trí desktop</a>'+''.join(f'<a href="#{i}">{E(n)}<small>{E(s)}</small></a>' for i,n,s in grp['desktop'])
 menu+='<h4>Display ads · Mobile</h4><a href="?type=zone-mobile">Tất cả vị trí mobile</a>'+''.join(f'<a href="#{i}">{E(n)}<small>{E(s)}</small></a>' for i,n,s in grp['mobile'])
-menu+='<h4>Tin bài PR · Box tài trợ</h4>'+''.join(f'<a href="?type={t}">Nhóm: {t}</a>' for t in ['tinbaipr','boxtaitro','taitrochuyenmuc','boxvideo'])
+menu+='<h4>Tin bài PR · Box tài trợ</h4>'+''.join(f'<a href="?type={t}">Nhóm: {t}</a>' for t in ['tinbaipr','top-trangchu','top-chuyenmuc','top-tieumuc','boxtaitro','taitrochuyenmuc','boxvideo'])
 menu+=''.join(f'<a href="#{i}">{E(n)}<small>{E(s)}</small></a>' for i,n,s in grp['pr'])
 menu+='<h4>Chuyên mục</h4>'
 
@@ -184,6 +195,8 @@ page=f'''<!doctype html>
 <div class="f-bot"><span class="f-badge"><b>NCSC</b> · Website đạt chứng nhận <b>TÍN NHIỆM MẠNG</b></span><div class="f-copy">Bản quyền thuộc về Báo điện tử Dân Việt.<br>Mọi hình thức sao chép lại thông tin, hình ảnh phải được sự đồng ý bằng văn bản. (Trang demo vị trí quảng cáo, không phải trang chính thức.)</div>
 <div class="f-soc"><i>f</i><i>t</i><i>in</i><i>✉</i></div></div></div></footer>
 {leftimg}{rightimg}
+<nav class="m-tabs"><a class="on" href="chuyen-muc.html"><i>☰</i>Chuyên mục</a><a href="index.html"><i>◇</i>Tin mới</a><a href="#"><i>☆</i>Tin nổi bật</a><a href="#"><i>▷</i>Media</a></nav>
+
 </div>
 {popup}
 <script src="assets/demo.js"></script>

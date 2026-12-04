@@ -7,7 +7,7 @@ VIEWER='''<div id="viewer"><div class="v-bar"><b>Demo ads · Dân Việt</b><div
 <script>if(document.documentElement.classList.contains('viewer')){var f=document.getElementById('vf');f.src=location.href;
 addEventListener('message',function(e){if(e.data&&e.data.mp){var d=document.getElementById('v-desk');d.href='../'+e.data.mp+'.html';history.replaceState(null,'',e.data.mp+'.html'+location.search+location.hash);}});}</script>'''
 HEAD='<script>(function(){if(window.top===window.self){if(innerWidth>768)document.documentElement.classList.add("viewer")}else parent.postMessage({mp:"@@"},"*")})()</script>'
-pages=[p for p in ['index','chuyen-muc','chi-tiet']]
+pages=[p for p in ['index','chuyen-muc','tieu-muc','chi-tiet']]
 for slug in sorted(pages):
     h=open(R+slug+'.html',encoding='utf8').read()
     # desktop file: tabs point to its mobile twin

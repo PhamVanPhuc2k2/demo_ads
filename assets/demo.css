@@ -186,7 +186,7 @@ footer .copy{border-top:1px solid #1e293b;margin-top:26px;padding-top:16px;color
 
 /* ===== mobile fixes ===== */
 .grid-main>*,.hero>*,.cat-grid>*,.cols-2>*,.cols-3>*,.cols-4>*{min-width:0}
-html,body{overflow-x:hidden}
+html,body{overflow-x:clip}
 @media(max-width:768px){
   .wrap{padding:0 10px}
   .demo-bar .wrap{gap:6px}.demo-bar button{padding:5px 8px;font-size:12px;white-space:nowrap}.demo-bar .tit{display:none}.demo-bar .tabs{display:none}
@@ -242,7 +242,7 @@ html.viewer #viewer{display:block}
 .phone iframe{width:390px;height:calc(100vh - 84px);min-height:600px;border:10px solid #1e293b;border-radius:38px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 
 /* skin banners float above the sticky nav (nav 1500) but below demo bar/menu (2900+) */
-.right-image,.ad.side-left{z-index:2000!important;top:64px!important}
+.right-image,.ad.side-left{z-index:2000!important;top:64px}
 
 /* =====================================================================
    Dân Việt look: flat white page, green brand, compact header/nav
@@ -330,7 +330,7 @@ html.gray .dv-logo svg path:first-child{fill:#555}
 .col-ads .pr .thumb{margin:10px 0;border-radius:3px}
 
 /* skins: flank the page like the real site */
-.right-image,.ad.side-left,.side-skin{z-index:2000!important;top:64px!important;width:120px;height:600px;position:fixed;display:none}
+.right-image,.ad.side-left,.side-skin{z-index:2000!important;top:64px;width:120px;height:600px;position:fixed;display:none}
 .left-image{left:calc(50% - 570px - 140px)}.right-image{right:auto;left:calc(50% + 570px + 20px)}
 @media(min-width:1500px){.left-image.hide_mb,.right-image.hide_mb{display:grid}}
 
@@ -785,3 +785,57 @@ footer .copy,.f-hot{display:none}
   .noibat .art.big-row p,.noibat .art.big-row h3::after{display:none}
   .card.samecat,.samecat{margin-top:8px}
 }
+
+/* ===== Mobile ad positions (per the agency diagram): Top 640x320, Center 1/2, Medium, Bottom ===== */
+.m-tabs{display:none}
+@media(max-width:768px){
+  .ad.m-top{width:100%;max-width:100%;height:auto;aspect-ratio:2/1;border-radius:0;border-left:0;border-right:0;margin:0}
+  .ad.m-center{width:300px;max-width:100%;height:250px;margin:16px auto}
+  .pg-home .col-ads .ad.m-center{margin:16px auto}
+  /* bottom tab bar like danviet.vn mobile */
+  .m-tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1900;height:56px;background:#fff;border-top:1px solid #e1e1e1}
+  .m-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:#666}
+  .m-tabs a i{font-style:normal;font-size:18px;line-height:1}
+  .m-tabs a.on{color:var(--brand)}
+  body{padding-bottom:56px}
+  .catfish-m,.float-m{display:none!important}
+}
+@media(max-width:768px){.pad30 .ad.m-top{width:calc(100% + 30px);max-width:none;margin:0 -15px 12px}}
+
+/* ===== PR slots: Top 1/2/3 Chuyên mục, Tiểu mục, Trang chủ ===== */
+.tp{display:block}
+.hl-wrap.pr-hl{outline:0}
+.hl-wrap.pr-hl .hl-overlay{background:#faff00;color:#000;border-radius:0;animation:none;text-shadow:none;font:700 30px/1.2 "Times New Roman",Times,serif;text-transform:uppercase;letter-spacing:.01em}
+.flexcol{display:flex;flex-direction:column}
+.flexcol>.o0{order:0}.flexcol>.o1{order:1}.flexcol>.o2{order:2}.flexcol>.o3{order:3}.flexcol>.o4{order:4}.flexcol>.o5{order:5}.flexcol>.o6{order:6}.flexcol>.o7{order:7}.flexcol>.o8{order:8}
+.flexcol>.o-mc1{order:9}
+.cat-hero .tp{min-width:0}
+.top3.tp{margin-top:0}
+.top3 .art.big-row{border:0;padding:0;margin:0}
+/* "Tin đọc nhiều" carousel */
+.dn-c{position:relative;border-top:2px solid var(--brand);background:#f7f7f7;padding:14px 16px 18px;margin-top:26px}
+.dn-c h3{margin:0 0 12px;font-size:15px;font-weight:400;color:#666}
+.dn-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dn-card{background:#fff;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #eee;display:block}
+.dn-card .thumb{border-radius:0;aspect-ratio:16/9}.dn-card b{display:block;padding:10px 12px 4px;font-size:14px;line-height:1.45}.dn-card em{display:block;padding:0 12px 12px;font-style:normal;font-size:12px;color:var(--brand)}
+.dn-prev,.dn-next{position:absolute;top:50%;width:34px;height:44px;background:#fff;display:grid;place-items:center;box-shadow:0 0 4px rgba(0,0,0,.2);font-size:24px;color:#666}.dn-prev{left:2px}.dn-next{right:2px}
+/* home bottom slot blocks */
+.c3 .tp{display:block}.c3 .bul li .tp a{display:block}
+.c3-m{display:none}
+@media(max-width:768px){
+  .c3-d{display:none}.c3-m{display:block}
+  .pg-home .c3-m .bul{display:block}
+  .pg-home .c3-m .c3-lead .thumb{aspect-ratio:1}
+  .hl-wrap.pr-hl .hl-overlay{font-size:20px}
+  .dn-c,.ticker2{display:none}
+  .flexcol>.top3{order:1!important}.flexcol>.o-mc1{order:2!important}
+  .top3 .art.big-row{display:flex;flex-direction:column}
+  .top3 .art.big-row>div:not(.thumb){display:contents}
+  .top3 .art.big-row .thumb{order:0;margin:0 -15px 10px;border-radius:0;aspect-ratio:16/9}
+  .top3 .art.big-row .meta{order:1;margin:0 0 4px;font-size:13.5px;color:var(--brand)}
+  .top3 .art.big-row h3{order:2;font-size:22px;line-height:1.35;margin:0}
+  .top3 .art.big-row h3::after{content:"⤴ Chia sẻ";display:block;text-align:right;font-size:13px;font-weight:400;color:#666;margin-top:12px}
+  .top3 .art.big-row p{display:none}
+  .cat-head.tm::after{content:"•••";margin-left:6px;color:#666}
+}
+@media(min-width:769px){.c3-m{display:none!important}}

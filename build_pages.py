@@ -14,6 +14,12 @@ def art(i,cls='',d=False,meta='',href='chi-tiet.html'):
 
 class Page:
     def __init__(s): s.pos=[]
+    def slot(s,id,name,cls,inner,extra=''):
+        s.pos.append(('pr',id,name,cls))
+        return f'<div class="tp tinbaipr {cls} {extra}" id="{id}" name="{E(name)}">{inner}</div>'
+    def mad(s,id,name,size,cls):
+        s.pos.append(('mobile',id,name,size))
+        return f'<div class="ad {cls} displayads zone-mobile hide_pc" id="{id}" name="{E(name)}"><div><b>{E(name)}</b><span>{size}</span></div></div>'
     def ad(s,zone,name,size,cls,env='desktop'):
         id=f'zone-{zone}'; s.pos.append((env,id,name,size))
         vis='hide_mb' if env=='desktop' else 'hide_pc'
@@ -24,10 +30,10 @@ class Page:
     def menu(s,cur):
         g={}
         for e,i,n,z in s.pos: g.setdefault(e,[]).append((i,n,z))
-        m='<h4>Trang</h4>'+''.join(f'<a href="{h}" class="{"cur" if h==cur else ""}">{n}</a>' for h,n in [('index.html','Trang chủ'),('chuyen-muc.html','Chuyên mục (trang mẫu)'),('chi-tiet.html','Chi tiết bài viết')])
+        m='<h4>Trang</h4>'+''.join(f'<a href="{h}" class="{"cur" if h==cur else ""}">{n}</a>' for h,n in [('index.html','Trang chủ'),('chuyen-muc.html','Chuyên mục (trang mẫu)'),('tieu-muc.html','Tiểu mục (trang mẫu)'),('chi-tiet.html','Chi tiết bài viết')])
         m+='<h4>Display ads · Desktop</h4><a href="?type=zone-desktop">Tất cả vị trí desktop</a>'+''.join(f'<a href="#{i}">{E(n)}<small>{E(z)}</small></a>' for i,n,z in g.get('desktop',[]))
         m+='<h4>Display ads · Mobile</h4><a href="?type=zone-mobile">Tất cả vị trí mobile</a>'+''.join(f'<a href="#{i}">{E(n)}<small>{E(z)}</small></a>' for i,n,z in g.get('mobile',[]))
-        if 'pr' in g: m+='<h4>Tin bài PR · Box tài trợ</h4>'+''.join(f'<a href="#{i}">{E(n)}</a>' for i,n,z in g['pr'])
+        if 'pr' in g: m+='<h4>Tin bài PR · Box tài trợ</h4><a href="?type=tinbaipr">Tất cả tin bài PR</a>'+''.join(f'<a href="#{i}">{E(n)}</a>' for i,n,z in g['pr'])
         return m
 
 def shell(title,page,main,cur,mob,nav_on):
@@ -78,38 +84,51 @@ def ticker_html():
 def cat_head(title,subs):
     return f'<div class="cat-head"><h1>{E(title)}</h1>'+''.join(f'<a href="#">{E(s)}</a>' for s in subs)+'</div>'
 
-def build_cat(slug,title,subs,ids):
+def dn_carousel(ids):
+    cards=''.join(f'<a class="dn-card" href="chi-tiet.html">{th(i)}<b>{E(A[i]["t"])}</b><em>💬 {n}</em></a>' for i,n in zip(ids,(6,21,3)))
+    return f'<section class="dn-c"><h3>Tin đọc nhiều</h3><div class="dn-row">{cards}</div><span class="dn-prev">‹</span><span class="dn-next">›</span></section>'
+def dn_side(ids):
+    return '<div class="docnhieu-s"><h4>☆ Tin đọc nhiều</h4><ol>'+''.join(f'<li><span class="n">{n+1}</span><a href="chi-tiet.html"><b>{E(A[i]["t"])}</b>{th(i)}</a></li>' for n,i in enumerate(ids))+'</ol></div>'
+
+def build_cat(slug,title,subs,ids,kind='cm'):
     c=Page()
+    K='CHUYÊN MỤC' if kind=='cm' else 'TIỂU MỤC'; cls='top-chuyenmuc' if kind=='cm' else 'top-tieumuc'; P=kind
     top77=c.ad(77,'Masthead đầu trang','970 x 250','masthead')
     b87=c.ad(87,'Banner dưới menu 1','970 x 90','center'); b35=c.ad(35,'Banner dưới menu 2','970 x 90','center')
     left36=c.ad(36,'Banner dính trái (ads-col-left)','120 x 600','side-skin left-image')
     right=skin_right(c); fl=floating(c)
-    m79=c.ad(79,'Mobile dưới sub-menu','300 x 250','mrec','mobile')
-    z62=c.ad(62,'Banner đầu sidebar','300 x 600','big')
+    m79=c.mad('m-top','Top Banner','640 x 320','m-top'); mc1=c.mad('m-center-1','Center Banner 1','300 x 250','m-center'); mc2=c.mad('m-center-2','Center Banner 2','300 x 250','m-center'); mbot=c.mad('m-bottom','Bottom Banner','300 x 250','m-center')
+    z62=c.ad(62,'Banner đầu sidebar','300 x 250','mrec')
     z71=c.ad(71,'Banner giữa danh sách','970 x 90','center')
     z31=c.ad(31,'Banner cuối danh sách','970 x 90','center')
     z86=c.ad(86,'Banner sidebar (dính)','300 x 250','mrec sticky-ad')
     z33=c.ad(33,'Banner cuối trang 1','970 x 90','center'); z34=c.ad(34,'Banner cuối trang 2','970 x 90','center')
     sp=c.pr('boxphiasau','Box tài trợ chuyên mục (Phía sau)','boxtaitro','<div><small>Chuyên mục tài trợ</small><b>PHÍA SAU</b></div>')
-    hero=(f'<div class="cat-hero"><a class="ch-main" href="chi-tiet.html">{th(ids[0])}<span class="cl">{E(title)}</span><h2>{E(A[ids[0]]["t"])}</h2><p>Tóm tắt nội dung bài viết hiển thị tại đây, giúp người đọc nắm nhanh thông tin chính của bài viết nổi bật nhất của chuyên mục.</p></a>'
-          '<div class="ch-side">'+''.join(f'<a href="chi-tiet.html">{th(i)}<div><h3>{E(A[i]["t"])}</h3><span class="cl">{E(title)}</span></div></a>' for i in ids[1:3])+'</div></div>')
+    main_a=f'<a class="ch-main" href="chi-tiet.html">{th(ids[0])}<span class="cl">{E(title)}</span><h2>{E(A[ids[0]]["t"])}</h2><p>Tóm tắt nội dung bài viết hiển thị tại đây, giúp người đọc nắm nhanh thông tin chính của bài viết nổi bật nhất của chuyên mục.</p></a>'
+    side_a=lambda i:f'<a href="chi-tiet.html">{th(i)}<div><h3>{E(A[i]["t"])}</h3><span class="cl">{E(title)}</span></div></a>'
+    hero=('<div class="cat-hero o0">'+c.slot(f'{P}-top1',f'TOP 1 {K}',cls,main_a)
+          +'<div class="ch-side">'+c.slot(f'{P}-top2-1',f'TOP 2 {K}',cls,side_a(ids[1]))+c.slot(f'{P}-top2-2',f'TOP 2 {K}',cls,side_a(ids[2]))+'</div></div>')
+    top3=c.slot(f'{P}-top3',f'TOP 3 {K}',cls,art(ids[3],'row big-row',True,title),'o3 top3')
     listing=''
-    for n,i in enumerate(ids[3:13]):
+    for n,i in enumerate(ids[4:13]):
         listing+=art(i,'row big-row',True,title)
-        if n==4: listing+=z71
-    more='<div class="more"><button class="btn-g">Xem thêm</button></div>'
-    side_c='<div class="side-date">Thứ Ba, ngày 01/12/2026</div>'+z62+z86
+        if n==4: listing+=z71+mc2
+    more='<div class="more o7"><button class="btn-g">Xem thêm</button></div>'
+    side_c='<div class="side-date">Thứ Ba, ngày 01/12/2026</div>'+z62+dn_side((38,39,40,41,42))+z86
+    tk=ticker_html().replace('class="ticker2"','class="ticker2 o2"')
+    page_title=title if kind=='cm' else title
     main_c=f'''<div class="wrap pad30">
  {b87}{b35}{m79}
- {cat_head(title,subs)}
+ {cat_head(title,subs).replace('class="cat-head"','class="cat-head tm"') if kind=='tm' else cat_head(title,subs)}
  {left36}{right}
- <div class="two"><div class="stack">{hero}{ticker_html()}{sp}<section class="stream">{listing}</section>{more}{z31}</div><aside class="col-ads">{side_c}</aside></div>
+ <div class="two"><div class="stack flexcol">{hero}{dn_carousel((43,12,15)).replace('class="dn-c"','class="dn-c o1"')}{tk}{top3}{mc1.replace('class="ad ','class="ad o-mc1 ')}{sp.replace('class="pr ','class="pr o4 ')}<section class="stream o5">{listing}</section><div class="o6">{mbot}</div>{more}{z31.replace('class="ad ','class="ad o8 ')}</div><aside class="col-ads">{side_c}</aside></div>
  {z33}{z34}
-</div>{fl}{mobile_fixed(c)}'''
-    pc=shell(f'Demo vị trí quảng cáo chuyên mục {title} - Dân Việt',c,main_c,slug+'.html',slug,title)
+</div>{fl}'''
+    pc=shell(f'Demo vị trí quảng cáo {"chuyên mục" if kind=="cm" else "tiểu mục"} {title} - Dân Việt',c,main_c,slug+'.html',slug,'Thể thao' if kind=='cm' else 'Thời sự')
     open(ROOT+slug+'.html','w',encoding='utf8').write(finalize(pc,top77))
 
 for s,t,sb,ids in CATS: build_cat(s,t,sb,ids)
+build_cat('tieu-muc','Hồ sơ - Tư liệu độc quyền',[],[56,17,66,19,20,21,23,41,38,57,59,27,64],kind='tm')
 
 # ================= DETAIL =================
 d=Page()
@@ -171,17 +190,17 @@ main_d=f'''<div class="wrap">
  <div class="pad30">{cat_head('Thời sự',['Kính đa tròng','Chính trị','Nóng 24/7','Hồ sơ - Tư liệu','Bảo vệ nền tảng tư tưởng của Đảng'])}</div>
  <div class="art-two pad30"><div class="stack">{article}{box_pr}{samecat}{nv1}{more_r}{nv2}</div><aside class="col-ads">{side_d}</aside></div>
  {z33d}
-</div>{fl}{mobile_fixed(d)}'''
+</div>{fl}'''
 pd=shell('Demo vị trí quảng cáo chi tiết bài viết - Dân Việt',d,main_d,'chi-tiet.html','chi-tiet','Thời sự')
 open(ROOT+'chi-tiet.html','w',encoding='utf8').write(finalize(pd,top73))
 
 
 # ================= patch index: links to new pages =================
 h=idx
-h=re.sub(r'(<aside id="leftMenu">)',r'\1<h4>Trang</h4><a href="index.html" class="cur">Trang chủ</a><a href="chuyen-muc.html">Chuyên mục (mẫu: Thể thao)</a><a href="chi-tiet.html">Chi tiết bài viết</a>',h,count=1) if 'Chuyên mục (Thể thao)' not in h else h
+h=re.sub(r'(<aside id="leftMenu">)',r'\1<h4>Trang</h4><a href="index.html" class="cur">Trang chủ</a><a href="chuyen-muc.html">Chuyên mục (trang mẫu)</a><a href="tieu-muc.html">Tiểu mục (trang mẫu)</a><a href="chi-tiet.html">Chi tiết bài viết</a>',h,count=1) if 'Chuyên mục (Thể thao)' not in h else h
 h=h.replace('<a class="art" href="#">','<a class="art" href="chi-tiet.html">').replace('<a class="art lg" href="#">','<a class="art lg" href="chi-tiet.html">')
 h=re.sub(r'<a class="(art [^"]*)" href="#">',r'<a class="\1" href="chi-tiet.html">',h)
 
 h=h.replace('<a href="mobile.html">Mobile</a>','<a href="mobile.html?p=index">Mobile</a>')
 open(ROOT+'index.html','w',encoding='utf8').write(h)
-print('pages built',len(CATS)+1)
+print('pages built',len(CATS)+2)

@@ -13,7 +13,9 @@
     var w = document.createElement('div');
     w.className = 'hl-wrap';
     w.style.width = el.classList.contains('ad') ? 'fit-content' : '';
-    w.style.margin = getComputedStyle(el).margin;
+    var cs = getComputedStyle(el);
+    w.style.margin = cs.margin;
+    if (cs.order && cs.order !== '0') w.style.order = cs.order;
     el.parentNode.insertBefore(w, el); w.appendChild(el);
     var o = document.createElement('div');
     o.className = 'hl-overlay';
@@ -71,12 +73,16 @@
 
 // Skin banners (fixed left/right) stop above the footer instead of overlapping it
 (function () {
-  var skins = document.querySelectorAll('.right-image, .ad.side-left');
+  var skins = document.querySelectorAll('.right-image, .ad.side-left, .side-skin');
   var footer = document.querySelector('footer');
   if (!skins.length || !footer) return;
+  var mainEl = document.querySelector('main');
   function place() {
     var top = footer.getBoundingClientRect().top;
+    // start in the blank space just below the menu, then stick 64px from the viewport top when scrolling
+    var startTop = mainEl ? Math.max(64, Math.round(mainEl.getBoundingClientRect().top) + 16) : 64;
     skins.forEach(function (s) {
+      s.style.top = startTop + 'px';
       s.style.transform = '';
       var b = s.getBoundingClientRect().bottom;
       var over = b - (top - 16);
@@ -98,3 +104,19 @@ window.toggleGray = function () {
 
 // mobile nav drawer: tapping a link closes it
 document.addEventListener('click',function(e){if(e.target.closest('.mainnav a'))document.documentElement.classList.remove('navopen');});
+
+// PR slots (class "tp") use an opaque yellow highlight with a big serif label, like the agency demo
+(function () {
+  var orig = document.createElement;
+  var mo = new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      m.addedNodes.forEach(function (n) {
+        if (n.classList && n.classList.contains('hl-wrap')) {
+          var c = n.firstElementChild;
+          if (c && c.classList && c.classList.contains('tp')) n.classList.add('pr-hl');
+        }
+      });
+    });
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+})();
