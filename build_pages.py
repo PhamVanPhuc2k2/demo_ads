@@ -20,7 +20,8 @@ class Page:
     def dad(s,id,name,size,cls):
         s.pos.append(('desktop',id,name,size))
         sp=f'<span>{size}</span>' if size else ''
-        return f'<div class="ad {cls} displayads zone-desktop hide_mb" id="{id}" name="{E(name)}"><div><b>{E(name)}</b>{sp}</div></div>'
+        el=f'<div class="ad {cls} displayads zone-desktop hide_mb" id="{id}" name="{E(name)}"><div><b>{E(name)}</b>{sp}</div></div>'
+        return f'<div class="sticky-zone hide_mb">{el}</div>' if id=='sticky-right-1' else el
     def mad(s,id,name,size,cls):
         s.pos.append(('mobile',id,name,size))
         sp=f'<span>{size}</span>' if size else ''

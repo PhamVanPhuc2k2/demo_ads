@@ -13,6 +13,7 @@
     var w = document.createElement('div');
     w.className = 'hl-wrap';
     w.style.width = el.classList.contains('ad') ? 'fit-content' : '';
+    if (el.classList.contains('sticky-ad')) w.classList.add('sticky-ad');
     var cs = getComputedStyle(el);
     w.style.margin = cs.margin;
     if (cs.order && cs.order !== '0') w.style.order = cs.order;

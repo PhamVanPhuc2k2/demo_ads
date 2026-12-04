@@ -13,7 +13,8 @@ def th(i): return f'<div class="thumb"><img loading="lazy" src="{A[i]["img"]}" a
 def dad(id,name,size,cls):
     POS.append(('desktop',id,name,size))
     sp=f'<span>{size}</span>' if size else ''
-    return f'<div class="ad {cls} displayads zone-desktop hide_mb" id="{id}" name="{E(name)}"><div><b>{E(name)}</b>{sp}</div></div>'
+    el=f'<div class="ad {cls} displayads zone-desktop hide_mb" id="{id}" name="{E(name)}"><div><b>{E(name)}</b>{sp}</div></div>'
+    return f'<div class="sticky-zone hide_mb">{el}</div>' if id=='sticky-right-1' else el
 def mad(id,name,size,cls):
     POS.append(('mobile',id,name,size))
     sp=f'<span>{size}</span>' if size else ''
@@ -35,7 +36,7 @@ hero=f'''<div class="m-date">🕘 Thứ Ba, ngày 01/12/2026, 10:59 (GMT+7)</div
 <div class="three">{''.join(art(i) for i in (6,7,8))}</div>
 <div class="ticker"><b>⚡</b>{''.join(f'<a href="#">{E(t)}</a>' for t in ['Mối họa ốc sên châu Phi','Thủ tướng Chính phủ đối thoại với nông dân năm 2026','Bầu cử trưởng thôn nhiệm kỳ 2026 - 2031','Kỳ họp thứ 2, Quốc hội khóa XVI'])}</div>
 <div class="sponsor-banner"><div><small>Chuyên mục tài trợ</small><b>PHÍA SAU</b></div></div>
-<section class="stream">{''.join(art(i,'row big-row',True,c) for i,c in [(9,'Bạn đọc'),(14,'Xã hội'),(34,'Thể thao'),(30,'Nhà đất'),(13,'Thế giới'),(46,'Kinh tế')])}</section>'''
+<section class="stream">{''.join(art(i,'row big-row',True,c) for i,c in [(9,'Bạn đọc'),(14,'Xã hội'),(34,'Thể thao'),(30,'Nhà đất'),(13,'Thế giới'),(46,'Kinh tế'),(23,'Thời sự'),(25,'Hội và Cuộc sống'),(54,'Công nghệ'),(66,'Thế giới'),(36,'Hội và Cuộc sống'),(61,'Nhà nông'),(59,'Xã hội'),(65,'Văn hóa - Giải trí'),(56,'Xã hội'),(81,'Nhà nông'),(77,'Kinh tế'),(31,'Nhà đất'),(60,'Nhà nông'),(75,'Văn hóa - Giải trí')])}</section>'''
 
 events=''.join(f'<a class="art" href="#">{th(i).replace("class=\"thumb\"","class=\"thumb\" style=\"border-radius:0;aspect-ratio:16/9\"")}<div><h3>{E(A[i]["t"])}</h3></div></a>' for i in (19,20,21))
 ev=f'<section class="card"><div class="sec-h"><h2>Sự kiện</h2><div class="subs"><a href="#">Tự hào Nông dân Việt Nam</a><a href="#">Lắng nghe nông dân nói</a></div></div><div class="event">{events}</div></section>'

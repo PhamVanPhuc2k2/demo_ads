@@ -410,7 +410,7 @@ html.gray .dd-tag,html.gray .hvcs-h,html.gray .hv3-h{filter:grayscale(1)}
 .tk-i{display:flex;gap:10px;overflow:hidden;flex:1}.tk-i a{background:#f3f7f4;color:var(--brand);padding:8px 14px;border-radius:3px;white-space:nowrap;font-size:14px}
 #boxphiasau{height:148px;margin-top:20px;padding:0 40px;display:flex;align-items:center;color:#fff;border:0;border-radius:4px;background:linear-gradient(100deg,#111,#3a3a3a 50%,#7a1f2b)}
 #boxphiasau small{display:block;opacity:.7}#boxphiasau b{font-size:44px;letter-spacing:2px}#boxphiasau::before{background:#f59e0b}
-.sticky-ad{position:sticky;top:64px}
+.sticky-ad{position:sticky;top:108px}
 .float-ball{position:fixed;right:20px;bottom:90px;width:84px;height:84px;border-radius:50%;z-index:1900;padding:0;border-width:2px}
 .float-ball button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:1px solid #999;background:#fff;cursor:pointer;line-height:1;font-size:14px;z-index:2}
 .float-ball::before{display:none}.float-ball b{font-size:13px}.float-ball span{font-size:10px}
@@ -856,3 +856,10 @@ footer .copy,.f-hot{display:none}
 }
 @media(max-width:768px){.detail .ad.m-wide,.detail .ad.m-inpage,.detail .body .ad.m-wide,.detail .body .ad.m-inpage,.ban-m .ad.m-wide{max-width:none}}
 @media(max-width:768px){.detail .ban-m .ad.m-wide{height:262px;margin-top:12px;margin-bottom:12px}}
+
+/* Sticky Right 1: sticks inside its own tall zone so it never covers the boxes below it */
+.sticky-zone{min-height:1100px;display:block}
+.sticky-zone>.ad{position:sticky;top:108px}
+.hl-wrap.sticky-ad{position:sticky;top:108px}
+.hl-wrap .ad.sticky-ad{position:static}
+@media(max-width:768px){.sticky-zone{display:none}}
