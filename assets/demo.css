@@ -45,7 +45,7 @@ img{max-width:100%;display:block}
 .ad.supermasthead{width:100%;height:120px;border-radius:0;max-width:none}
 .ad.mrec{width:300px;height:250px}
 .ad.big{width:300px;height:600px}
-.ad.center{width:100%;max-width:980px;height:120px}
+.ad.center{width:100%;max-width:980px;height:90px}
 .ad.catfish{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(980px,100%);height:90px;z-index:2000;border-radius:10px 10px 0 0;background:#e4edff}
 .ad.inread{width:100%;height:180px}
 
@@ -158,7 +158,7 @@ footer .copy{border-top:1px solid #1e293b;margin-top:26px;padding-top:16px;color
 .list{display:flex;flex-direction:column;gap:12px}
 .widget .list .art.row{grid-template-columns:90px 1fr}
 .ad.masthead{max-width:970px}
-.ad.center{max-width:970px}
+.ad.center{max-width:980px}
 .right-image{position:fixed;right:16px;top:160px;width:120px;height:600px;z-index:1000;display:none}
 @media(min-width:1500px){.right-image{display:grid}}
 
@@ -339,7 +339,7 @@ html.gray .dv-logo svg path:first-child{fill:#555}
  .hl-main h2{font-size:22px}.art.big-row{grid-template-columns:120px 1fr}.art.big-row h3{font-size:16px}.art.big-row p{display:none}.sponsor-banner{height:90px}.sponsor-banner b{font-size:26px}
  .wrap{padding:0 10px}.mainnav .wrap{padding:0}}
 
-.ad.masthead{max-width:none!important;width:100%;height:186px;border-radius:0;border-left:0;border-right:0}
+
 
 /* ===== Home: two-column rows + full-width special blocks (like danviet.vn) ===== */
 .two{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:30px;align-items:start}
@@ -863,3 +863,34 @@ footer .copy,.f-hot{display:none}
 .hl-wrap.sticky-ad{position:sticky;top:108px}
 .hl-wrap .ad.sticky-ad{position:static}
 @media(max-width:768px){.sticky-zone{display:none}}
+
+/* Bottom Banner = exactly 980x90, centred above the footer */
+#bottom-banner{width:980px;max-width:100%;height:90px;margin:28px auto 0}
+
+/* Mobile: the yellow PR highlight covers the full-bleed photo too (like the agency's mobile mock-ups) */
+@media(max-width:768px){.hl-wrap.pr-hl .hl-overlay{left:-15px;right:-15px}}
+
+/* ===== Sizes taken from the agency plan ===== */
+/* Article banners: 660 wide (660x250 / 660x150); TVC video 660x365; Native Ads 600x300 */
+@media(min-width:769px){
+  .detail .ad.inread{width:660px;max-width:100%;height:250px;margin:20px auto}
+  .detail .ad.inread.tvc{height:365px}
+  .art-two .stack>.ad.inread{width:660px;max-width:100%;height:250px;margin:20px auto}
+  #native-ads{width:600px;max-width:100%;height:300px;margin:22px auto;padding:10px 14px;overflow:hidden;box-sizing:border-box}
+  #native-ads .nv-h{margin:0 0 8px;padding-bottom:4px}
+  #native-ads .nv-h h3{font-size:16px}
+  #native-ads .nv-g{grid-template-columns:repeat(3,1fr);gap:12px}
+  #native-ads .nv-c:nth-child(n+4){display:none}
+  #native-ads .nv-c .thumb{aspect-ratio:4/3}
+  #native-ads .nv-c b{font-size:12.5px;line-height:1.35;margin:6px 0 2px}
+  #native-ads .nv-c em{font-size:11px}
+}
+@media(max-width:768px){
+  /* every full-width detail banner bleeds to the screen edges */
+  .art-two .stack>.ad.m-wide{margin-left:-15px;margin-right:-15px;width:calc(100% + 30px);max-width:none;border-radius:0;border-left:0;border-right:0}
+  /* Medium Banner sits at the very end of the home page (before the footer) */
+  .pg-home #m-medium{order:7;margin:20px auto}
+}
+
+/* Top Banner = 980x250 centred; Floating Left/Right sit beside it (agency plan) */
+#top-banner{width:980px;max-width:100%;height:250px;margin:0 auto 12px;border-radius:0}

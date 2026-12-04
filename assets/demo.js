@@ -81,7 +81,8 @@
   function place() {
     var top = footer.getBoundingClientRect().top;
     // start in the blank space just below the menu, then stick 64px from the viewport top when scrolling
-    var startTop = mainEl ? Math.max(64, Math.round(mainEl.getBoundingClientRect().top) + 16) : 64;
+    // start in the blank space just below the menu; once scrolled, stick below the (sticky) menu, never over it
+    var startTop = Math.max(108, mainEl ? Math.round(mainEl.getBoundingClientRect().top) + 16 : 108);
     skins.forEach(function (s) {
       s.style.top = startTop + 'px';
       s.style.transform = '';

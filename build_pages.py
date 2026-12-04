@@ -118,7 +118,7 @@ def build_cat(slug,title,subs,ids,kind='cm'):
     side_a=lambda i:f'<a href="chi-tiet.html">{th(i)}<div><h3>{E(A[i]["t"])}</h3><span class="cl">{E(title)}</span></div></a>'
     sl=(lambda id,nm,inner: c.slot(id,nm,cls,inner)) if kind=='tm' else (lambda id,nm,inner: f'<div class="tp">{inner}</div>')
     hero=('<div class="cat-hero o0">'+sl(f'{P}-top1',f'TOP 1 {K}',main_a)
-          +'<div class="ch-side">'+sl(f'{P}-top2-1',f'TOP 2 {K}',side_a(ids[1]))+sl(f'{P}-top2-2',f'TOP 2 {K}',side_a(ids[2]))+'</div></div>')
+          +mc1+'<div class="ch-side">'+sl(f'{P}-top2-1',f'TOP 2 {K}',side_a(ids[1]))+sl(f'{P}-top2-2',f'TOP 2 {K}',side_a(ids[2]))+'</div></div>')
     top3=c.slot(f'{P}-top3',f'TOP 3 {K}',cls,art(ids[3],'row big-row',True,title),'o3 top3')
     listing=''
     for n,i in enumerate(ids[4:13]):
@@ -131,7 +131,7 @@ def build_cat(slug,title,subs,ids,kind='cm'):
  {b87}{b35}{m79}
  {cat_head(title,subs).replace('class="cat-head"','class="cat-head tm"') if kind=='tm' else cat_head(title,subs)}
  {left36}{right}
- <div class="two"><div class="stack flexcol">{hero}{dn_carousel((43,12,15)).replace('class="dn-c"','class="dn-c o1"')}{tk}{top3}{mc1.replace('class="ad ','class="ad o-mc1 ')}{sp.replace('class="pr"','class="pr o4"')}<section class="stream o5">{listing}</section><div class="o6">{mbot}</div>{more}{z31.replace('class="ad ','class="ad o8 ')}</div><aside class="col-ads">{side_c}</aside></div>
+ <div class="two"><div class="stack flexcol">{hero}{dn_carousel((43,12,15)).replace('class="dn-c"','class="dn-c o1"')}{tk}{top3}{sp.replace('class="pr"','class="pr o4"')}<section class="stream o5">{listing}</section><div class="o6">{mbot}</div>{more}{z31.replace('class="ad ','class="ad o8 ')}</div><aside class="col-ads">{side_c}</aside></div>
  {z33}{z34}
 </div>{fl}'''
     pc=shell(f'Demo vị trí quảng cáo {"chuyên mục" if kind=="cm" else "tiểu mục"} {title} - Dân Việt',c,main_c,slug+'.html',slug,'Thể thao' if kind=='cm' else 'Thời sự')
